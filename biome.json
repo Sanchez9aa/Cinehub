@@ -23,6 +23,9 @@
       },
       "correctness": {
         "noUnusedImports": "off"
+      },
+      "style": {
+        "useImportType": "off"
       }
     },
     "domains": {
@@ -33,7 +36,7 @@
   "assist": {
     "actions": {
       "source": {
-        "organizeImports": "on"
+        "organizeImports": "off"
       }
     }
   }
