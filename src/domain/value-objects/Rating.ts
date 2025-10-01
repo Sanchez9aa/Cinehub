@@ -1,16 +1,15 @@
 export type Rating = number;
 
 export function createRating(value: number): Rating {
-  if (
-    Number.isNaN(value) ||
-    !Number.isFinite(value) ||
-    value < 0 ||
-    value > 10
-  ) {
-    throw new Error("Rating must be a number between 0 and 10");
+  // Handle invalid values gracefully (TMDB can return 0 or out-of-range values)
+  if (Number.isNaN(value) || !Number.isFinite(value)) {
+    return 0; // Default to 0 for unrated/invalid movies
   }
 
-  return Math.round(value * 10) / 10; // Round to 1 decimal place
+  // Clamp value to valid range [0, 10]
+  const clamped = Math.max(0, Math.min(10, value));
+
+  return Math.round(clamped * 10) / 10; // Round to 1 decimal place
 }
 
 export function isValidRating(value: unknown): value is Rating {

@@ -2,12 +2,13 @@ import type {
   ApiClientConfig,
   ApiError,
   ApiResponse,
+  FetchOptions,
 } from "@/infrastructure/http/types";
 
 export function createApiClient(config: ApiClientConfig) {
   async function request<T>(
     endpoint: string,
-    options: RequestInit = {},
+    options: FetchOptions = {},
   ): Promise<ApiResponse<T>> {
     const url = `${config.baseURL}${endpoint}`;
 
@@ -15,14 +16,32 @@ export function createApiClient(config: ApiClientConfig) {
     const timeoutId = setTimeout(() => controller.abort(), config.timeout);
 
     try {
-      const response = await fetch(url, {
-        ...options,
+      const { cacheTime, ...restOptions } = options;
+
+      const fetchOptions: RequestInit = {
+        ...restOptions,
         headers: {
           ...config.headers,
-          ...options.headers,
+          ...restOptions.headers,
         },
         signal: controller.signal,
-      });
+      };
+
+      // Add Next.js cache configuration if cacheTime is provided
+      if (cacheTime !== undefined) {
+        fetchOptions.next = {
+          revalidate: cacheTime,
+        };
+      }
+
+      console.log(
+        `[API Client] 🌐 Calling: ${url}`,
+        cacheTime ? `(cache: ${cacheTime}s)` : "(no cache)",
+      );
+      const response = await fetch(url, fetchOptions);
+      console.log(
+        `[API Client] ${response.status === 200 ? "✅" : "❌"} Response: ${response.status}`,
+      );
 
       clearTimeout(timeoutId);
 

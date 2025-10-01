@@ -8,7 +8,7 @@ import { MovieSidebar } from "@/presentation/components/movieDetails/MovieSideba
 import type { MovieDetailsLayoutProps } from "@/presentation/components/movieDetails/types";
 
 export function MovieDetailsLayout({ movie }: MovieDetailsLayoutProps) {
-  const releaseYear = new Date(movie.release_date).getFullYear();
+  const releaseYear = new Date(movie.releaseDate).getFullYear();
 
   return (
     <ErrorBoundary>
@@ -18,19 +18,11 @@ export function MovieDetailsLayout({ movie }: MovieDetailsLayoutProps) {
           title={movie.title}
           releaseYear={releaseYear}
           tagline={movie.tagline}
-          rating={movie.vote_average}
+          rating={movie.rating}
           runtime={movie.runtime}
           genres={movie.genres}
-          backdropUrl={
-            movie.backdrop_path
-              ? `https://image.tmdb.org/t/p/w1280${movie.backdrop_path}`
-              : undefined
-          }
-          posterUrl={
-            movie.poster_path
-              ? `https://image.tmdb.org/t/p/w500${movie.poster_path}`
-              : undefined
-          }
+          backdropUrl={movie.backdropURL}
+          posterUrl={movie.posterURL}
         />
 
         {/* Content Section */}
@@ -45,11 +37,11 @@ export function MovieDetailsLayout({ movie }: MovieDetailsLayoutProps) {
             <div className="lg:col-span-1">
               <MovieSidebar
                 status={movie.status}
-                releaseDate={movie.release_date}
+                releaseDate={movie.releaseDate}
                 runtime={movie.runtime}
                 budget={movie.budget}
                 revenue={movie.revenue}
-                voteCount={movie.vote_count}
+                voteCount={movie.voteCount}
                 genres={movie.genres}
               />
             </div>

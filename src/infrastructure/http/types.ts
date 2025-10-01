@@ -15,3 +15,7 @@ export interface ApiClientConfig {
   timeout: number;
   headers: Record<string, string>;
 }
+
+export interface FetchOptions extends RequestInit {
+  cacheTime?: number; // Cache duration in seconds (Next.js revalidate)
+}

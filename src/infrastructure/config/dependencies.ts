@@ -29,6 +29,8 @@ export function createDependencies(): Dependencies {
       Authorization: `Bearer ${config.apiKey}`,
       "Content-Type": "application/json",
     },
+    // No default cache - dynamic data (popular, search) changes frequently
+    // Cache is applied per-endpoint in the adapter
   });
 
   const imageRepository = createImageAdapter({

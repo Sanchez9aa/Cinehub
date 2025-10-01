@@ -17,6 +17,14 @@ export function createTMDBAdapter(config: ApiClientConfig): MovieRepository {
   const apiClient = createApiClient(config);
 
   function mapTMDBMovieToMovie(tmdbMovie: TMDBMovie): Movie {
+    // Log movies with suspicious ratings for debugging
+    const voteAvg = tmdbMovie.vote_average;
+    if (typeof voteAvg !== "number" || voteAvg < 0 || voteAvg > 10) {
+      console.warn(
+        `[TMDB] ⚠️  Invalid rating for "${tmdbMovie.title}" (ID: ${tmdbMovie.id}): ${voteAvg}`,
+      );
+    }
+
     return {
       id: tmdbMovie.id,
       title: tmdbMovie.title,
@@ -64,9 +72,13 @@ export function createTMDBAdapter(config: ApiClientConfig): MovieRepository {
 
   return {
     async getPopularMovies(page: number): Promise<MovieListResult> {
+      // Cache for 1 hour - balances freshness vs API usage
+      console.log(`[TMDB] Fetching popular movies page: ${page}`);
       const response = await apiClient.get<TMDBMovieListResponse>(
         `/movie/popular?page=${page}`,
+        { cacheTime: 3600 }, // 1 hour in seconds
       );
+      console.log(`[TMDB] ✅ Popular movies fetched for page: ${page}`);
 
       return {
         movies: response.data.results.map(mapTMDBMovieToMovie),
@@ -77,15 +89,25 @@ export function createTMDBAdapter(config: ApiClientConfig): MovieRepository {
     },
 
     async getMovieDetails(movieId: MovieId): Promise<MovieDetails> {
+      // Cache for 7 days - movie details are immutable
+      console.log(`[TMDB] Fetching movie details for ID: ${movieId}`);
       const response = await apiClient.get<TMDBMovieDetails>(
         `/movie/${movieId}`,
+        { cacheTime: 604800 }, // 7 days in seconds
       );
+      console.log(`[TMDB] ✅ Movie details fetched for ID: ${movieId}`);
       return mapTMDBMovieDetailsToMovieDetails(response.data);
     },
 
     async searchMovies(query: string, page: number): Promise<MovieListResult> {
+      // Cache for 1 day - search results rarely change (new movies are infrequent)
+      console.log(`[TMDB] Searching movies: "${query}" (page ${page})`);
       const response = await apiClient.get<TMDBMovieListResponse>(
         `/search/movie?query=${encodeURIComponent(query)}&page=${page}`,
+        { cacheTime: 86400 }, // 1 day in seconds
+      );
+      console.log(
+        `[TMDB] ✅ Search completed: "${query}" (${response.data.total_results} results)`,
       );
 
       return {

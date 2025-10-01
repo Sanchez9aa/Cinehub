@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getBackdropURL, getMovieDetails, getPopularMovies } from "@/lib/tmdb";
+import { getMovieDetails, getPopularMovies } from "@/app/actions/movies";
 import { MovieDetailsLayout } from "@/presentation/components/movieDetails/MovieDetailsLayout";
 
 interface MoviePageProps {
@@ -19,7 +19,7 @@ export async function generateStaticParams() {
       getPopularMovies(3),
     ]);
 
-    const allMovies = [...page1.results, ...page2.results, ...page3.results];
+    const allMovies = [...page1.movies, ...page2.movies, ...page3.movies];
 
     // Return params for static generation
     return allMovies.map((movie) => ({
@@ -41,25 +41,21 @@ export async function generateMetadata({
     const movie = await getMovieDetails(resolvedParams.id);
 
     return {
-      title: `${movie.title} (${new Date(movie.release_date).getFullYear()}) | CineHub`,
+      title: `${movie.title} (${new Date(movie.releaseDate).getFullYear()}) | CineHub`,
       description:
         movie.overview ||
         `Watch ${movie.title} and discover more movies on CineHub.`,
       openGraph: {
         title: movie.title,
         description: movie.overview,
-        images: movie.backdrop_path
-          ? [getBackdropURL(movie.backdrop_path, "w1280")]
-          : [],
+        images: movie.backdropURL ? [movie.backdropURL] : [],
         type: "video.movie",
       },
       twitter: {
         card: "summary_large_image",
         title: movie.title,
         description: movie.overview,
-        images: movie.backdrop_path
-          ? [getBackdropURL(movie.backdrop_path, "w1280")]
-          : [],
+        images: movie.backdropURL ? [movie.backdropURL] : [],
       },
     };
   } catch {

@@ -1,4 +1,5 @@
-import type { Genre, MovieDetails } from "@/types/movie";
+import type { Genre } from "@/domain/entities/Movie";
+import type { MovieDetailsDTO } from "@/application/dto/MovieDetailsDTO";
 
 export interface MovieGenreBadgeProps {
   genre: Genre;
@@ -35,5 +36,5 @@ export interface MovieSidebarProps {
 }
 
 export interface MovieDetailsLayoutProps {
-  movie: MovieDetails;
+  movie: MovieDetailsDTO;
 }
